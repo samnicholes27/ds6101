@@ -113,7 +113,7 @@ The Prediction Interval answers the visitor's question. It describes the range o
 
 # Part 2 · A median with no formula (16 points)
 
-## (a) Mean, median and histogram
+## (2a) Mean, median and histogram
 ```{r}
 mean_river <- mean(river_miles)
 median_river <- median(river_miles)
@@ -128,7 +128,7 @@ The median is: `r round(median_river, 3)`
 The mean and median are far apart because of the right skew in the data - the rivers that are several thousand miles long.
 
 
-## (b) Bootstrapping the mean and the median
+## (2b) Bootstrapping the mean and the median
 ```{r}
 set.seed(6101)
 boot_mean <- replicate(5000, {
@@ -173,13 +173,13 @@ Median Quantile: `r round(median_ci, 3)`
 Distinct values: `r n_distinct_med`
 
 
-## (c) Why the medians are lumpy
+## (2c) Why the medians are lumpy
 For the mean, sampling done from the original data set wit the same size n. The mean and SE won't vary substantially as a result from sample to sample. The SE also describes the natural variation in the mean across possible samples. 
 The median is a data value, not the output of an equation, so the median is dependent on the resampled values, so it the possible values are limited to the values found in the data set. The only way to increase the possible values is to increase the values in the original data. 
 
 # Part 3 · The longest river (12 points)
 
-## (a) Bootstrapping the maximum
+## (3a) Bootstrapping the maximum
 ```{r}
 
 set.seed(6101)
@@ -200,7 +200,7 @@ Maximum Percentile Interval: `r max_ci`
 
 Share of values that match the maximum: `r round(max_share, 3)`
 
-## (b) The probability of resampling the maximum
+## (3b) The probability of resampling the maximum
 
 ```{r}
 
@@ -217,14 +217,50 @@ Probability of resampling an observation: `r round(p_theory, 3)`
 Occurance of the maximum: `r round(max_share, 3)`
 
 
-## (c) What the interval can and cannot say
+## (3c) What the interval can and cannot say
 
 Bootstrapping only resamples the from same data set. Calculating the maximum value will only tell you about the maximum value of the observed data and nothing outside of what was observed even if it was a random draw. Consequently, the interval will never exceed the maximum value in the 141 observations. The minimum value, and other extreme values will behave similarly.
 
 # Part 4 · A slope when the spread fans out (16 points)
 
-## (a) The formula's slope, and the residuals
+## (4a) The formula's slope, and the residuals
+```{r}
 
+detect <- lm(stations ~ mag, data = quakes)
+summary(detect)
+
+slope_mag <- coef(detect)[["mag"]]
+se_mag <- summary(detect)$coefficients["mag", "Std. Error"]
+ci_mag <- confint(detect)["mag", ]
+
+```
+
+Slope: `r slope_mag`
+
+SE of slope: `r round(se_mag, 2)`
+
+CI of slope: `r round(ci_mag, 2)`
+
+For every one unit increase in magnitude, `r round(slope_mag, 2)` additional stations will detect the earth quake.
+
+```{r}
+
+spread_mag <- spread_ratio(detect)
+spread_mag
+
+# ~ 1: the spread is even across predictions
+# > 1: residuals fan out as predictions grow, the classic funnel.
+# < 1: residuals shrink as predictions grow.
+
+
+plot(fitted(detect), resid(detect),
+     xlab = "Fitted values", ylab = "Residuals")
+abline(h = 0, lty = 2)
+
+```
+
+
+Both the spread ratio `r round(spread_mag, 3)` and the plot show that residuals increase as fitted values increase. Prediction is less reliable for larger values.
 
 ## (b) Bootstrapping the slope
 
