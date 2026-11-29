@@ -11,7 +11,7 @@
 
 <meta name="author" content="Sam Nicholes" />
 
-<meta name="date" content="2026-11-25" />
+<meta name="date" content="2026-11-29" />
 
 <title>Homework 7</title>
 
@@ -1570,7 +1570,7 @@ border-radius: 0px;
 <h1 class="title toc-ignore">Homework 7</h1>
 <h3 class="subtitle">DATS 6101 · Fall 2026</h3>
 <h4 class="author">Sam Nicholes</h4>
-<h4 class="date">2026-11-25</h4>
+<h4 class="date">2026-11-29</h4>
 
 </div>
 
@@ -1705,15 +1705,47 @@ n_distinct_med &lt;- length(unique(boot_median))</code></pre>
 </div>
 <div id="c-why-the-medians-are-lumpy" class="section level2">
 <h2>(c) Why the medians are lumpy</h2>
+<p>For the mean, sampling done from the original data set wit the same
+size n. The mean and SE won’t vary substantially as a result from sample
+to sample. The SE also describes the natural variation in the mean
+across possible samples. The median is a data value, not the output of
+an equation, so the median is dependent on the resampled values, so it
+the possible values are limited to the values found in the data set. The
+only way to increase the possible values is to increase the values in
+the original data.</p>
 </div>
 </div>
 <div id="part-3-the-longest-river-12-points" class="section level1">
 <h1>Part 3 · The longest river (12 points)</h1>
 <div id="a-bootstrapping-the-maximum" class="section level2">
 <h2>(a) Bootstrapping the maximum</h2>
+<pre class="r"><code>set.seed(6101)
+boot_max &lt;- replicate(5000, {
+  resample &lt;- sample(river_miles, replace = TRUE)
+  max(resample)
+})
+
+max_ci      &lt;- quantile(boot_max, c(0.025, 0.975))
+max_ci</code></pre>
+<pre><code>##  2.5% 97.5% 
+##  2315  3710</code></pre>
+<pre class="r"><code>max_share &lt;- mean(boot_max == max(river_miles))
+max_share</code></pre>
+<pre><code>## [1] 0.6376</code></pre>
+<p>Maximum Percentile Interval: 2315, 3710</p>
+<p>Share of values that match the maximum: 0.638</p>
 </div>
 <div id="b-the-probability-of-resampling-the-maximum" class="section level2">
 <h2>(b) The probability of resampling the maximum</h2>
+<pre class="r"><code>n &lt;- length(river_miles)
+p_theory &lt;- 1 - (1 - 1/n)^n
+p_theory</code></pre>
+<pre><code>## [1] 0.633429</code></pre>
+<p>The equation gives the probability that a given is seen in
+resampling. In this case, it’s the probability of the maximum river
+length.</p>
+<p>Probability of resampling an observation: 0.633</p>
+<p>Occurance of the maximum: 0.638</p>
 </div>
 <div id="c-what-the-interval-can-and-cannot-say" class="section level2">
 <h2>(c) What the interval can and cannot say</h2>

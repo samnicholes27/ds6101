@@ -188,16 +188,43 @@ boot_max <- replicate(5000, {
   max(resample)
 })
 
+max_ci      <- quantile(boot_max, c(0.025, 0.975))
+max_ci
+
+max_share <- mean(boot_max == max(river_miles))
+max_share
+
 ```
 
+Maximum Percentile Interval: `r max_ci`
+
+Share of values that match the maximum: `r round(max_share, 3)`
 
 ## (b) The probability of resampling the maximum
 
+```{r}
+
+n <- length(river_miles)
+p_theory <- 1 - (1 - 1/n)^n
+p_theory
+
+```
+
+The equation gives the probability that a given is seen in resampling. In this case, it's the probability of the maximum river length.
+
+Probability of resampling an observation: `r round(p_theory, 3)`
+
+Occurance of the maximum: `r round(max_share, 3)`
+
+
 ## (c) What the interval can and cannot say
+
+Bootstrapping only resamples the from same data set. Calculating the maximum value will only tell you about the maximum value of the observed data and nothing outside of what was observed even if it was a random draw. Consequently, the interval will never exceed the maximum value in the 141 observations. The minimum value, and other extreme values will behave similarly.
 
 # Part 4 · A slope when the spread fans out (16 points)
 
 ## (a) The formula's slope, and the residuals
+
 
 ## (b) Bootstrapping the slope
 
