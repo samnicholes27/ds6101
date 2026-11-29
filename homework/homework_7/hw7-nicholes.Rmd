@@ -131,16 +131,65 @@ The mean and median are far apart because of the right skew in the data - the ri
 ## (b) Bootstrapping the mean and the median
 ```{r}
 set.seed(6101)
+boot_mean <- replicate(5000, {
+  resample <- sample(river_miles, replace = TRUE)
+  mean(resample)
+})
+
+mean_se <- sd(river_miles) / sqrt(length(river_miles))
+
+mean_bt_se  <- sd(boot_mean)
+
+mean_bt_ci  <- t.test(boot_mean, conf.level = 0.95)$conf.int
 
 ```
 
+Standard Error: `r round(mean_se, 3)`
+
+Boot Strap Standard Error: `r round(mean_bt_se, 3)`
+
+Boot Strap Confidence Interval: `r round(mean_bt_ci, 3)`
+
+
+```{r}
+
+set.seed(6101)
+boot_median <- replicate(5000, {
+  resample <- sample(river_miles, replace = TRUE)
+  median(resample)
+})
+
+
+median_se      <- sd(boot_median)
+median_ci      <- quantile(boot_median, c(0.025, 0.975))
+n_distinct_med <- length(unique(boot_median))
+
+```
+
+Median Standard Error: `r round(median_se, 3)`
+
+Median Quantile: `r round(median_ci, 3)`
+
+Distinct values: `r n_distinct_med`
+
 
 ## (c) Why the medians are lumpy
-
+For the mean, sampling done from the original data set wit the same size n. The mean and SE won't vary substantially as a result from sample to sample. The SE also describes the natural variation in the mean across possible samples. 
+The median is a data value, not the output of an equation, so the median is dependent on the resampled values, so it the possible values are limited to the values found in the data set. The only way to increase the possible values is to increase the values in the original data. 
 
 # Part 3 · The longest river (12 points)
 
 ## (a) Bootstrapping the maximum
+```{r}
+
+set.seed(6101)
+boot_max <- replicate(5000, {
+  resample <- sample(river_miles, replace = TRUE)
+  max(resample)
+})
+
+```
+
 
 ## (b) The probability of resampling the maximum
 

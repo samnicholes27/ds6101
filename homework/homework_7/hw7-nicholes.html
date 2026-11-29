@@ -11,7 +11,7 @@
 
 <meta name="author" content="Sam Nicholes" />
 
-<meta name="date" content="2026-11-24" />
+<meta name="date" content="2026-11-25" />
 
 <title>Homework 7</title>
 
@@ -1570,7 +1570,7 @@ border-radius: 0px;
 <h1 class="title toc-ignore">Homework 7</h1>
 <h3 class="subtitle">DATS 6101 · Fall 2026</h3>
 <h4 class="author">Sam Nicholes</h4>
-<h4 class="date">2026-11-24</h4>
+<h4 class="date">2026-11-25</h4>
 
 </div>
 
@@ -1671,10 +1671,37 @@ hist(river_miles)</code></pre>
 <p>The mean is: 591.184</p>
 <p>The median is: 425</p>
 <p>The mean and median are far apart because of the right skew in the
-data - the rivers that several thousand miles long.</p>
+data - the rivers that are several thousand miles long.</p>
 </div>
 <div id="b-bootstrapping-the-mean-and-the-median" class="section level2">
 <h2>(b) Bootstrapping the mean and the median</h2>
+<pre class="r"><code>set.seed(6101)
+boot_mean &lt;- replicate(5000, {
+  resample &lt;- sample(river_miles, replace = TRUE)
+  mean(resample)
+})
+
+mean_se &lt;- sd(river_miles) / sqrt(length(river_miles))
+
+mean_bt_se  &lt;- sd(boot_mean)
+
+mean_bt_ci  &lt;- t.test(boot_mean, conf.level = 0.95)$conf.int</code></pre>
+<p>Standard Error: 41.591</p>
+<p>Boot Strap Standard Error: 40.977</p>
+<p>Boot Strap Confidence Interval: 589.543, 591.815</p>
+<pre class="r"><code>set.seed(6101)
+boot_median &lt;- replicate(5000, {
+  resample &lt;- sample(river_miles, replace = TRUE)
+  median(resample)
+})
+
+
+median_se      &lt;- sd(boot_median)
+median_ci      &lt;- quantile(boot_median, c(0.025, 0.975))
+n_distinct_med &lt;- length(unique(boot_median))</code></pre>
+<p>Median Standard Error: 25.872</p>
+<p>Median Quantile: 380, 490</p>
+<p>Distinct values: 31</p>
 </div>
 <div id="c-why-the-medians-are-lumpy" class="section level2">
 <h2>(c) Why the medians are lumpy</h2>
