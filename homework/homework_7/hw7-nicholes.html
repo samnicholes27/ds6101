@@ -1894,19 +1894,45 @@ sd_label</code></pre>
 <h2>(c) Which test is right</h2>
 <p>Shuffling the labels is the wrong test because the study design calls
 for a paired test, which shuffling the labels does not follow. Flipping
-the sign keeps the paired study design and is the right test.</p>
+the sign keeps the paired study design and is the right test. Using a
+test that keeps the study design’s paired nature because we’re assessing
+within patient differences resulting in a narrower SD,0.626 . Shuffling
+messes with baseline within patients differences and the SD is wider
+0.894.</p>
 </div>
 </div>
 <div id="part-6-bootstrap-or-permutation-and-the-report-16-points" class="section level1">
 <h1>Part 6 · Bootstrap or permutation, and the report (16 points)</h1>
 <div id="a-an-interval-for-the-difference" class="section level2">
 <h2>(a) An interval for the difference</h2>
+<pre class="r"><code># bootstrap the mean of the differences (a statistic, so 5,000 resamples)
+set.seed(6101)
+boot_d &lt;- replicate(5000, mean(sample(d, replace = TRUE)))
+
+ci_boot &lt;- quantile(boot_d, c(0.025, 0.975))
+ci_t    &lt;- t.test(d)$conf.int[1:2]</code></pre>
 </div>
 <div id="b-three-sentences-for-a-report" class="section level2">
 <h2>(b) Three sentences for a report</h2>
+<p>The observed difference in hours of sleep for drug 1 compared to drug
+2 is, 1.58 (CI: 0.7, 2.46). When tested using a paried, sign-flip
+permutation test, the within person differences for test subjects, n =
+10, gave a significant result (p = 0.004), meaning a difference of at
+least 1.58 hours between the two drugs would rarely be due to
+chance.</p>
+<p>For earth quakes of magnitude 4.0 and above, a one unit increase in
+magnitude is associated with 46 additional stations detecting the
+earthquake.</p>
 </div>
 <div id="c-two-sentences-that-are-wrong" class="section level2">
 <h2>(c) Two sentences that are wrong</h2>
+<p>“Since the finding of increased sleep is significant, there is a 0.4%
+chance the people on drug 2 will get more sleep than people on drug 1.”
+This sentence is wrong because it mistakes the p-value for the
+effect/effect size.</p>
+<p>“Earth quakes with a magnitude of at least 4 will be detected by 46
+stations.” This sentence is wrong because it incorrectly interprets the
+slope.</p>
 </div>
 </div>
 <div id="ai-disclosure" class="section level1">
