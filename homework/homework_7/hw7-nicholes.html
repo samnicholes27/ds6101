@@ -1662,7 +1662,7 @@ Confidence Interval.</p>
 <div id="part-2-a-median-with-no-formula-16-points" class="section level1">
 <h1>Part 2 · A median with no formula (16 points)</h1>
 <div id="a-mean-median-and-histogram" class="section level2">
-<h2>(a) Mean, median and histogram</h2>
+<h2>(2a) Mean, median and histogram</h2>
 <pre class="r"><code>mean_river &lt;- mean(river_miles)
 median_river &lt;- median(river_miles)
 
@@ -1674,7 +1674,7 @@ hist(river_miles)</code></pre>
 data - the rivers that are several thousand miles long.</p>
 </div>
 <div id="b-bootstrapping-the-mean-and-the-median" class="section level2">
-<h2>(b) Bootstrapping the mean and the median</h2>
+<h2>(2b) Bootstrapping the mean and the median</h2>
 <pre class="r"><code>set.seed(6101)
 boot_mean &lt;- replicate(5000, {
   resample &lt;- sample(river_miles, replace = TRUE)
@@ -1704,7 +1704,7 @@ n_distinct_med &lt;- length(unique(boot_median))</code></pre>
 <p>Distinct values: 31</p>
 </div>
 <div id="c-why-the-medians-are-lumpy" class="section level2">
-<h2>(c) Why the medians are lumpy</h2>
+<h2>(2c) Why the medians are lumpy</h2>
 <p>For the mean, sampling done from the original data set wit the same
 size n. The mean and SE won’t vary substantially as a result from sample
 to sample. The SE also describes the natural variation in the mean
@@ -1718,7 +1718,7 @@ the original data.</p>
 <div id="part-3-the-longest-river-12-points" class="section level1">
 <h1>Part 3 · The longest river (12 points)</h1>
 <div id="a-bootstrapping-the-maximum" class="section level2">
-<h2>(a) Bootstrapping the maximum</h2>
+<h2>(3a) Bootstrapping the maximum</h2>
 <pre class="r"><code>set.seed(6101)
 boot_max &lt;- replicate(5000, {
   resample &lt;- sample(river_miles, replace = TRUE)
@@ -1736,7 +1736,7 @@ max_share</code></pre>
 <p>Share of values that match the maximum: 0.638</p>
 </div>
 <div id="b-the-probability-of-resampling-the-maximum" class="section level2">
-<h2>(b) The probability of resampling the maximum</h2>
+<h2>(3b) The probability of resampling the maximum</h2>
 <pre class="r"><code>n &lt;- length(river_miles)
 p_theory &lt;- 1 - (1 - 1/n)^n
 p_theory</code></pre>
@@ -1748,7 +1748,7 @@ length.</p>
 <p>Occurance of the maximum: 0.638</p>
 </div>
 <div id="c-what-the-interval-can-and-cannot-say" class="section level2">
-<h2>(c) What the interval can and cannot say</h2>
+<h2>(3c) What the interval can and cannot say</h2>
 <p>Bootstrapping only resamples the from same data set. Calculating the
 maximum value will only tell you about the maximum value of the observed
 data and nothing outside of what was observed even if it was a random
@@ -1760,11 +1760,7 @@ behave similarly.</p>
 <div id="part-4-a-slope-when-the-spread-fans-out-16-points" class="section level1">
 <h1>Part 4 · A slope when the spread fans out (16 points)</h1>
 <div id="a-the-formulas-slope-and-the-residuals" class="section level2">
-<h2>(a) The formula’s slope, and the residuals</h2>
-<p>Report the slope with its standard error and 95% interval from
-summary() and confint(), and read it in a sentence, in the variables’
-own units. Then report the spread ratio, plot the residuals against the
-fitted values, and say what the plot shows.</p>
+<h2>(4a) The formula’s slope, and the residuals</h2>
 <pre class="r"><code>detect &lt;- lm(stations ~ mag, data = quakes)
 summary(detect)</code></pre>
 <pre><code>## 
@@ -1811,21 +1807,94 @@ values.</p>
 </div>
 <div id="b-bootstrapping-the-slope" class="section level2">
 <h2>(b) Bootstrapping the slope</h2>
+<pre class="r"><code>set.seed(6101)
+boot_slope &lt;- replicate(2000, {
+  d_star &lt;- quakes[sample(nrow(quakes), replace = TRUE), ]
+  coef(lm(stations ~ mag, data = d_star))[[&quot;mag&quot;]]
+})
+
+boot_se &lt;- sd(boot_slope)
+boot_ci &lt;- quantile(boot_slope, c(0.025, 0.975))
+
+se_ratio &lt;- boot_se / se_mag</code></pre>
+<p>Bootstrapped SE: 1.233</p>
+<p>Bootstrapped CI: 43.748, 48.532</p>
+<p>SE Ratio: 1.365</p>
 </div>
 <div id="c-which-standard-error-and-what-the-bootstrap-cannot-fix" class="section level2">
 <h2>(c) Which standard error, and what the bootstrap cannot fix</h2>
+<p>I would report the bootstrapped SE over the observed SE. The
+limitation to the formula SE, and a remainining limitation the the
+bootstrapped SE cannot fix is the funneling of the residuals. The
+formula SE is smaller, but does not reflect the larger residuals for
+larger predicted values. The bootstrap SE is larger and more reflective
+of heteroscedastic residuals. The data only capture earth quake
+magnitudes down to 4.0 so the data and the model only allow inference
+down to 4.0.</p>
 </div>
 </div>
 <div id="part-5-ten-patients-twice-16-points" class="section level1">
 <h1>Part 5 · Ten patients, twice (16 points)</h1>
 <div id="a-shuffling-all-20-labels" class="section level2">
 <h2>(a) Shuffling all 20 labels</h2>
+<pre class="r"><code># observed statistic
+obs &lt;- mean(sleep_data$extra[sleep_data$group == &quot;2&quot;]) -
+       mean(sleep_data$extra[sleep_data$group == &quot;1&quot;])
+obs</code></pre>
+<pre><code>## [1] 1.58</code></pre>
+<pre class="r"><code># permutation test
+set.seed(6101)
+perm &lt;- replicate(10000, {
+  g &lt;- sample(sleep_data$group)
+  mean(sleep_data$extra[g == &quot;2&quot;]) - mean(sleep_data$extra[g == &quot;1&quot;])
+})
+
+# two-sided p-value, per the assignment&#39;s definition
+p_perm &lt;- mean(abs(perm) &gt;= abs(obs))
+
+p_perm</code></pre>
+<pre><code>## [1] 0.081</code></pre>
+<p>Observed Statistic: 1.58</p>
+<p>P-Value: 0.081</p>
 </div>
 <div id="b-flipping-signs-within-patients" class="section level2">
 <h2>(b) Flipping signs within patients</h2>
+<pre class="r"><code># each patient&#39;s difference, drug 2 minus drug 1
+g1 &lt;- sleep_data[sleep_data$group == &quot;1&quot;, ]
+g1 &lt;- g1[order(g1$ID), ]
+
+g2 &lt;- sleep_data[sleep_data$group == &quot;2&quot;, ]
+g2 &lt;- g2[order(g2$ID), ]
+
+d  &lt;- g2$extra - g1$extra
+obs_d &lt;- mean(d) 
+obs_d</code></pre>
+<pre><code>## [1] 1.58</code></pre>
+<pre class="r"><code># sign-flip test: flip a fair coin per patient
+set.seed(6101)
+perm_flip &lt;- replicate(10000, {
+  signs &lt;- sample(c(-1, 1), length(d), replace = TRUE)
+  mean(signs * d)
+})
+
+p_flip   &lt;- mean(abs(perm_flip) &gt;= abs(obs_d))
+p_flip</code></pre>
+<pre><code>## [1] 0.0038</code></pre>
+<pre class="r"><code>sd_flip  &lt;- sd(perm_flip)
+sd_flip</code></pre>
+<pre><code>## [1] 0.6255449</code></pre>
+<pre class="r"><code>sd_label &lt;- sd(perm)       # from your label-shuffle test
+sd_label</code></pre>
+<pre><code>## [1] 0.8941408</code></pre>
+<p>P-Value for sign flip: 0.004</p>
+<p>SD for sign flip: 0.626</p>
+<p>SD for label flip: 0.894</p>
 </div>
 <div id="c-which-test-is-right" class="section level2">
 <h2>(c) Which test is right</h2>
+<p>Shuffling the labels is the wrong test because the study design calls
+for a paired test, which shuffling the labels does not follow. Flipping
+the sign keeps the paired study design and is the right test.</p>
 </div>
 </div>
 <div id="part-6-bootstrap-or-permutation-and-the-report-16-points" class="section level1">
